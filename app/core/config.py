@@ -12,10 +12,10 @@ class Settings(BaseSettings):
     app_name: str = 'jaydari_rag'
     log_level: str = 'INFO'
 
-    qdrant_url: str 
-    qdrant_api_key: str 
-    qdrant_collection: str 
-    qdrant_timeout: float =10.0
+    qdrant_url: str
+    qdrant_api_key: str
+    qdrant_collection: str
+    qdrant_timeout: float = 10.0
 
     embedding_model: str
 
@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     top_k: int = 5
     max_context_chars: int = 4000
     min_score: float = 0.25
-    min_score_strict: float = 0.35
+    max_score_strict: float = 0.35
     max_sources: int = 2
     chunk_size_chars: int = 1200
     chunk_overlap_chars: int = 200
