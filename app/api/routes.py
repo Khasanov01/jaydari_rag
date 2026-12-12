@@ -1,22 +1,42 @@
 from fastapi import APIRouter, Request, Depends
-from app.dto.Rag import IngestPathRequest, IngestPathResponse, QueryRequest, QueryResponse, SourceItem
+from app.dto.Rag import (
+    IngestPathRequest,
+    IngestPathResponse,
+    IngestTextRequest,
+    QueryRequest,
+    QueryResponse,
+    SourceItem,
+    StatsResponse,
+)
 from app.services.rag_service import RAGService
 from utils.source_formatting import format_source
-router=APIRouter()
+
+router = APIRouter()
+
 
 @router.get('/health')
 def health_check():
-    return {
-        'status':'OK'
-    }
+    return {'status': 'OK'}
+
 
 def get_rag_service(request: Request) -> RAGService:
     return request.app.state.rag
 
 
+@router.get('/stats', response_model=StatsResponse)
+def stats(rag: RAGService = Depends(get_rag_service)) -> StatsResponse:
+    return StatsResponse(**rag.get_stats())
+
+
 @router.post('/ingest-path', response_model=IngestPathResponse)
 def ingest_path(payload: IngestPathRequest, rag: RAGService = Depends(get_rag_service)) -> IngestPathResponse:
     ingested, skipped = rag.ingest_folder(payload.path)
+    return IngestPathResponse(ingested=ingested, skipped=skipped)
+
+
+@router.post('/ingest-text', response_model=IngestPathResponse)
+def ingest_text(payload: IngestTextRequest, rag: RAGService = Depends(get_rag_service)) -> IngestPathResponse:
+    ingested, skipped = rag.ingest_text(payload.source_name, payload.text)
     return IngestPathResponse(ingested=ingested, skipped=skipped)
 
 

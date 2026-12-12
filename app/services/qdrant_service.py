@@ -67,3 +67,12 @@ class QdrantService:
                 }
             )
         return items
+
+    def collection_stats(self) -> dict:
+        info = self._client.get_collection(self._settings.qdrant_collection)
+        return {
+            'status': str(getattr(info.status, 'value', info.status)),
+            'collection': self._settings.qdrant_collection,
+            'points_count': int(info.points_count or 0),
+            'vector_size': int(self._embeddings.dimension()),
+        }

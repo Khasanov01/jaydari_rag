@@ -61,6 +61,36 @@ class RAGService:
         ingested = self._qdrant.upsert_documents(documents) if documents else 0
         return ingested, skipped
 
+    def ingest_text(self, source_name: str, text: str) -> tuple[int, int]:
+        cleaned = text.strip()
+        if not cleaned:
+            return 0, 1
+        fake_path = Path(source_name)
+        if fake_path.suffix.lower() == '.py':
+            chunks = self._chunk_python(cleaned)
+        else:
+            chunks = self._chunk_text(cleaned)
+        if not chunks:
+            return 0, 1
+        documents: list[dict] = []
+        for index, chunk in enumerate(chunks):
+            doc_id = self._stable_id(fake_path, chunk, index)
+            documents.append(
+                {
+                    'id': doc_id,
+                    'text': chunk,
+                    'metadata': {'path': source_name, 'chunk': index},
+                }
+            )
+        ingested = self._qdrant.upsert_documents(documents)
+        return ingested, 0
+
+    def get_stats(self) -> dict:
+        stats = self._qdrant.collection_stats()
+        stats['embedding_model'] = self._settings.embedding_model
+        stats['llm_mode'] = self._llm.mode_label
+        return stats
+
     def answer(self, question: str) -> tuple[str, list[dict]]:
         filtered: list[dict] = []
         context = ''

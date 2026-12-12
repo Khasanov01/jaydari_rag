@@ -24,6 +24,12 @@ class Settings(BaseSettings):
     llm_device: str = 'cpu'
     llm_max_new_tokens: int = 256
     llm_temperature: float = 0.2
+    llm_provider: str = 'local'  # 'local' | 'openai_compatible'
+    llm_api_base: str | None = None
+    llm_api_key: str | None = None
+    llm_api_model: str = 'llama-3.1-8b-instant'
+
+    cors_origins: str = 'http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173'
 
     rag_enabled: bool = True
     rag_mode: str = 'auto'
@@ -31,10 +37,9 @@ class Settings(BaseSettings):
     max_context_chars: int = 4000
     min_score: float = 0.25
     max_score_strict: float = 0.35
-    max_sources: int = 2
+    max_sources: int = 4
     chunk_size_chars: int = 1200
     chunk_overlap_chars: int = 200
-    qdrant_timeout: float = 10.0
 
 
 settings = Settings()
